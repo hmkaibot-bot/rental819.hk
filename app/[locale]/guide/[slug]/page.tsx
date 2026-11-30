@@ -86,7 +86,7 @@ export default function GuideDocPage({
           ]}
         />
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={localePath(locale, "/booking")} className="btn-primary" data-cta="guide-hero-book">
+          <Link href={localePath(locale, "/rental")} className="btn-primary" data-cta="guide-hero-book">
             {dict.common.bookNow}
             <ArrowRight className="h-4 w-4" />
           </Link>

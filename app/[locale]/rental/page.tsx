@@ -68,13 +68,10 @@ export default async function RentalPage({
           items={[{ label: dict.nav.home, href: "/" }, { label: dict.nav.rental }]}
         />
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#catalogue" className="btn-primary">
-            {c.catalogue.browse}
+          <a href="#catalogue" className="btn-primary" data-cta="rental-hero-book">
+            {dict.common.bookNow}
             <ArrowRight className="h-4 w-4" />
           </a>
-          <Link href={localePath(locale, "/booking")} className="btn-outline" data-cta="rental-hero-book">
-            {dict.common.bookNow}
-          </Link>
         </div>
         <TrustLine locale={locale} dict={dict} tone="dark" />
       </PageHero>
@@ -210,6 +207,7 @@ export default async function RentalPage({
           dict={dict}
           title={c.ctaTitle}
           subtitle={c.ctaSubtitle}
+          primaryHref="#catalogue"
           waMessageHref={waEnquiry(locale, "rental", dict.nav.rental)}
         />
       </div>

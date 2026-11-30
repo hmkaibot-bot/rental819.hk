@@ -81,11 +81,11 @@ function renderBlock(block: Block, i: number, locale: Locale, waHref: string) {
           <p className="text-sm font-medium text-ink">{block.text}</p>
           <div className="mt-3 flex flex-wrap gap-2 sm:mt-0">
             <Link
-              href={localePath(locale, "/booking")}
+              href={localePath(locale, "/rental")}
               className="btn-primary px-4 py-2 text-sm"
               data-cta="guide-inline-book"
             >
-              {en ? "Get a quote" : "填表索取報價"}
+              {en ? "Check available bikes" : "查看可租車款"}
             </Link>
             <a
               href={waHref}

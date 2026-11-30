@@ -59,7 +59,7 @@ export default function PromoPopup({ locale }: { locale: Locale }) {
     setOpen(false);
   };
 
-  const bookHref = localePath(locale, "/booking");
+  const bookHref = localePath(locale, "/rental");
   const alt = isEn
     ? "December 2026 riding offer. 12% off — pay 88% of bike rent plus damage protection. Accessories are extra. Applies to pick-ups during December 2026 at any Japan branch."
     : "12月冬日騎行優惠。車租加車損保障現價減 12%（88折），配件另計。適用於 2026 年 12 月內起租、全日本分店。";

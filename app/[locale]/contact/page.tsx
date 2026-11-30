@@ -139,7 +139,7 @@ export default function ContactPage({ params }: { params: { locale: string } }) 
             {isEn ? "Ready to book?" : "準備好預約？"}
           </p>
           <Link
-            href={localePath(locale, "/booking")}
+            href={localePath(locale, "/rental")}
             className="btn-primary mt-3"
             data-cta="contact-book"
           >

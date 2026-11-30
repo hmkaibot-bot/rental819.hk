@@ -143,8 +143,8 @@ export const rentalContent: Record<Locale, RentalContent> = {
     howHead: "租車流程",
     howIntro: `由確認證件到還車，共 ${stepsZh.length} 個簡單步驟。`,
     steps: stepsZh,
-    ctaTitle: "揀好車款，即刻預約",
-    ctaSubtitle: "填寫預約表格或 WhatsApp 我們，香港團隊會以中文為你確認一切。",
+    ctaTitle: "先確認有車，再填表",
+    ctaSubtitle: "喺目錄揀分店、日期同可租車款，預約表格會帶入你揀的型號。亦可 WhatsApp 我們。",
   },
   en: {
     hero: {
@@ -216,7 +216,8 @@ export const rentalContent: Record<Locale, RentalContent> = {
     howHead: "The rental process",
     howIntro: `${stepsEn.length} simple steps, from checking your documents to returning the bike.`,
     steps: stepsEn,
-    ctaTitle: "Picked your bike? Book it",
-    ctaSubtitle: "Send the booking form or WhatsApp us — the Hong Kong team confirms everything for you.",
+    ctaTitle: "Check availability, then book",
+    ctaSubtitle:
+      "Pick a branch, dates and a free bike. The booking form opens with that model filled in — or WhatsApp us.",
   },
 };

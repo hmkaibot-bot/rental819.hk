@@ -62,8 +62,9 @@ Traditional Chinese (zh-hk) URLs are listed below; every page also exists under 
 (e.g. https://rental819.hk/en/rental).
 
 - https://rental819.hk/zh-hk — home
-- https://rental819.hk/zh-hk/rental — renting a motorcycle in Japan: bike categories, reference
-  rates, required documents, coverage and the 7-step process
+- https://rental819.hk/zh-hk/rental — bike catalogue and availability. Riders start here:
+  choose a branch, dates and an available bike, then continue to the booking form with that
+  model filled in. Also lists reference rates, required documents, coverage and the 7-step process
 - https://rental819.hk/zh-hk/tours — guided motorcycle tours (registration is taken on
   https://26adventure.com/tours)
 - https://rental819.hk/zh-hk/packages — self-drive packages (return flight + bike, or flight +
@@ -86,7 +87,8 @@ Traditional Chinese (zh-hk) URLs are listed below; every page also exists under 
 - https://rental819.hk/zh-hk/faq — frequently asked questions
 - https://rental819.hk/zh-hk/about — the company and the Helmet King group
 - https://rental819.hk/zh-hk/contact — WhatsApp, email and social links
-- https://rental819.hk/zh-hk/booking — the booking / enquiry form
+- https://rental819.hk/zh-hk/booking — the booking / enquiry form, reached after a bike is
+  chosen on /rental (the model, branch and dates are filled in). It is not the first step
 - https://26adventure.com/tours — where guided tours are booked
 
 ## Contact
