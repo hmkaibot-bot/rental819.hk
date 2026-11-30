@@ -218,7 +218,7 @@ export function serviceLd(
     availableLanguage: [...LANGUAGES],
     availableChannel: {
       "@type": "ServiceChannel",
-      serviceUrl: `${site.url}/${locale}/booking`,
+      serviceUrl: `${site.url}/${locale}/rental`,
       servicePhone: { "@type": "ContactPoint", telephone: TEL },
     },
     hasOfferCatalog: {

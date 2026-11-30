@@ -94,13 +94,8 @@ export default function RoadsPage({ params }: { params: { locale: string } }) {
                 {c.ctaTours}
                 <ArrowRight className="h-4 w-4" />
               </a>
-              <Link href={localePath(locale, "/booking")} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+              <Link href={localePath(locale, "/rental")} data-cta="roads-book" className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">
                 {c.ctaBook}
-              </Link>
-              {/* The self-drive alternative to the tour link above — /rental is
-                  otherwise barely linked to from anywhere on the site. */}
-              <Link href={localePath(locale, "/rental")} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">
-                {locale === "en" ? "Rent a bike and ride it yourself" : "租電單車自駕走一趟"}
               </Link>
               <Link
                 href={localePath(locale, "/tours")}

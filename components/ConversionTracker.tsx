@@ -13,6 +13,15 @@ function hostOf(url: string): string | null {
   }
 }
 
+/** Catalogue-card bookings still open /booking. Entry-point book buttons open /rental. */
+function isBookCta(url: URL, placement: string): boolean {
+  if (url.pathname.endsWith("/booking")) return true;
+  const catalogue = /\/rental\/?$/.test(url.pathname);
+  const bookPlacement =
+    placement === "band-book" || placement === "promo-image" || placement.endsWith("-book");
+  return catalogue && bookPlacement;
+}
+
 function fileOf(pathname: string): string {
   const last = pathname.split("/").pop() ?? "";
   try {
@@ -66,7 +75,7 @@ export default function ConversionTracker() {
         trackEvent("leaflet_download", { file: fileOf(url.pathname) });
       } else if (url.protocol === "tel:" || url.protocol === "mailto:") {
         trackEvent("contact_click", { path, kind: url.protocol.slice(0, -1) });
-      } else if (url.origin === window.location.origin && url.pathname.endsWith("/booking")) {
+      } else if (url.origin === window.location.origin && isBookCta(url, placement)) {
         trackEvent("book_cta_click", { path, placement });
       }
     }

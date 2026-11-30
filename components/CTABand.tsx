@@ -21,7 +21,7 @@ export default function CTABand({
   dict: Dictionary;
   title: string;
   subtitle: React.ReactNode;
-  /** External URL (e.g. 26adventure.com) — overrides the default /booking link. */
+  /** External URL (e.g. 26adventure.com) or in-page hash — overrides the catalogue link. */
   primaryHref?: string;
   primaryLabel?: string;
   /** Pre-filled WhatsApp link for the secondary button (defaults to a rental enquiry). */
@@ -29,9 +29,15 @@ export default function CTABand({
   hideWhatsApp?: boolean;
 }) {
   const external = primaryHref?.startsWith("http");
+  const inPage = primaryHref?.startsWith("#") ?? false;
   const primaryIsWhatsApp = primaryHref?.startsWith(site.whatsapp) ?? false;
   const showWhatsApp = !hideWhatsApp && !primaryIsWhatsApp;
   const primaryCta = primaryIsWhatsApp ? "band-wa" : "band-book";
+  // Book-now entry points open the bike catalogue so riders check availability
+  // before the form. A hash stays on the current page (the catalogue itself).
+  const primaryTarget = inPage ? primaryHref! : localePath(locale, primaryHref ?? "/rental");
+  const catalogueEntry =
+    !primaryHref || inPage || primaryHref === "/rental" || primaryHref.startsWith("/rental#");
   return (
     <section className="container-x">
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 px-6 py-14 text-center text-white sm:px-12">
@@ -53,7 +59,7 @@ export default function CTABand({
               </a>
             ) : (
               <Link
-                href={localePath(locale, primaryHref ?? "/booking")}
+                href={primaryTarget}
                 className="btn-primary"
                 data-cta={primaryCta}
               >
@@ -74,8 +80,8 @@ export default function CTABand({
               </a>
             )}
           </div>
-          {/* Only the default /booking band is a rental CTA; tour and package bands must not quote a rental price. */}
-          {!primaryHref && (
+          {/* Tour and package bands pass their own destination and must not quote a rental price. */}
+          {catalogueEntry && (
             <TrustLine locale={locale} dict={dict} tone="dark" className="justify-center" />
           )}
         </div>
