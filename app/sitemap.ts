@@ -9,7 +9,7 @@ const SITE_UPDATED = new Date("2026-09-25");
 /** Fallback for guide docs with no explicit `updated`. */
 const GUIDE_UPDATED = "2026-08-06";
 
-const staticPaths = [
+export const staticPaths = [
   "",
   "/rental",
   "/tours",
@@ -52,6 +52,7 @@ function languages(path: string): Record<string, string> {
   return {
     "zh-Hant-HK": `${site.url}/zh-hk${path}`,
     en: `${site.url}/en${path}`,
+    "x-default": `${site.url}/zh-hk${path}`,
   };
 }
 
