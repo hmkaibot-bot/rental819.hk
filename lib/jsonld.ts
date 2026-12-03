@@ -2,7 +2,7 @@ import { site } from "@/lib/site";
 import { htmlLang, type Locale } from "@/lib/i18n";
 import { aboutContent } from "@/lib/content/about";
 import type { GuideDoc } from "@/lib/content/blocks";
-import type { Package } from "@/lib/content/tours";
+import { providerNote, type Package, type Tour } from "@/lib/content/tours";
 import type { RoadRegion } from "@/lib/content/roads";
 import { RENT_TABLE } from "@/lib/content/prices";
 
@@ -306,6 +306,71 @@ export function packagesLd(
         })),
       },
     })),
+  };
+}
+
+/**
+ * Guided tours on /tours. Offers are included only for departures whose card
+ * currently shows a from-price (`pricedIds`), and the note is the same footnote
+ * rendered under that price.
+ */
+export function toursLd(
+  locale: Locale,
+  list: Tour[],
+  pricedIds: ReadonlySet<string>,
+  priceNote: string,
+): Record<string, unknown> {
+  const url = `${site.url}/${locale}/tours`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${url}#tours`,
+    name: locale === "en" ? "Guided self-drive motorcycle tours" : "電單車自駕遊旅行團",
+    description: providerNote[locale],
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    numberOfItems: list.length,
+    itemListElement: list.map((t, i) => {
+      const itemUrl = `${url}#${t.id}`;
+      const showPrice = pricedIds.has(t.id) && t.priceFrom != null;
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Service",
+          "@id": itemUrl,
+          url: t.bookUrl ?? itemUrl,
+          name: t.title,
+          description: t.description,
+          disambiguatingDescription: [t.dateLabel, t.duration, t.region].filter(Boolean).join(" · "),
+          serviceType: locale === "en" ? "Guided motorcycle tour" : "電單車自駕遊旅行團",
+          image: t.image ? `${site.url}${t.image}` : undefined,
+          provider: {
+            "@type": "Organization",
+            name: site.travelAgent.name,
+          },
+          areaServed: { "@type": "Country", name: "Japan" },
+          ...(showPrice
+            ? {
+                offers: {
+                  "@type": "Offer",
+                  url: t.bookUrl ?? itemUrl,
+                  description: priceNote,
+                  priceCurrency: "HKD",
+                  priceSpecification: {
+                    "@type": "PriceSpecification",
+                    minPrice: t.priceFrom,
+                    priceCurrency: "HKD",
+                  },
+                  seller: {
+                    "@type": "Organization",
+                    name: site.travelAgent.name,
+                  },
+                },
+              }
+            : {}),
+        },
+      };
+    }),
   };
 }
 

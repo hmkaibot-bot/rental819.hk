@@ -22,6 +22,27 @@ export interface Tour {
 /** 26adventure's published terms: 「報名截止日期為出發前 30 天」. */
 export const REG_CLOSE_DAYS = 30;
 
+export type TourState = "open" | "closed" | "tbc" | "past";
+
+/** Today's date in Hong Kong as YYYY-MM-DD. */
+export function hkToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(now);
+}
+
+function daysBefore(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Compared on the START date, so a tour already under way is no longer open. */
+export function tourState(t: Tour, today: string): TourState {
+  if (t.date === "") return "open";
+  if ((t.closes ?? daysBefore(t.date, REG_CLOSE_DAYS)) >= today) return "open";
+  if (t.date >= today) return "closed";
+  return t.ran ? "past" : "tbc";
+}
+
 export interface Package {
   id: string;
   title: string;

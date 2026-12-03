@@ -4,9 +4,9 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { isLocale, localePath, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionaries";
-import { tours, providerNote, REG_CLOSE_DAYS, type Tour } from "@/lib/content/tours";
+import { tours, providerNote, tourState, hkToday, type Tour, type TourState } from "@/lib/content/tours";
 import { whatsappLink, waEnquiry, site } from "@/lib/site";
-import { breadcrumbLd } from "@/lib/jsonld";
+import { breadcrumbLd, toursLd } from "@/lib/jsonld";
 import PageHero from "@/components/PageHero";
 import Breadcrumb from "@/components/Breadcrumb";
 import CTABand from "@/components/CTABand";
@@ -36,25 +36,11 @@ function priceLabel(t: Tour, isEn: boolean) {
   return `${isEn ? "from " : "HK$"}${isEn ? "HK$" : ""}${t.priceFrom.toLocaleString("en-US")}${isEn ? "" : " 起"}`;
 }
 
-/** Today's date in Hong Kong as YYYY-MM-DD. */
-function hkToday() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(new Date());
-}
-
-function daysBefore(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - days);
-  return d.toISOString().slice(0, 10);
-}
-
-type TourState = "open" | "closed" | "tbc" | "past";
-
-/** Compared on the START date, so a tour already under way is no longer open. */
-function tourState(t: Tour, today: string): TourState {
-  if (t.date === "") return "open";
-  if ((t.closes ?? daysBefore(t.date, REG_CLOSE_DAYS)) >= today) return "open";
-  if (t.date >= today) return "closed";
-  return t.ran ? "past" : "tbc";
+/** Shown under an open tour's from-price. Kept here so the card and JSON-LD match. */
+function priceFootnote(isEn: boolean): string {
+  return isEn
+    ? "Per person, twin share; excludes flights, fuel and tolls (meet and finish in Japan)"
+    : "每位・兩人一房・不含機票、油費及路費（日本當地集合及解散）";
 }
 
 function whatsappCta(t: Tour, state: TourState, isEn: boolean): { message: string; label: string } {
@@ -95,7 +81,7 @@ function TourCard({ tour, state, locale }: { tour: Tour; state: TourState; local
   const bookUrl = state === "open" ? tour.bookUrl : undefined;
   const cta = bookUrl ? null : whatsappCta(tour, state, isEn);
   return (
-    <article className="group card-hover flex flex-col overflow-hidden">
+    <article id={tour.id} className="group card-hover flex scroll-mt-24 flex-col overflow-hidden">
       <div className="relative aspect-[16/10] overflow-hidden">
         {tour.image ? (
           <Image
@@ -149,11 +135,7 @@ function TourCard({ tour, state, locale }: { tour: Tour; state: TourState; local
           </a>
         </div>
         {state === "open" && tour.priceFrom != null && (
-          <p className="mt-2 text-xs leading-5 text-ink-muted">
-            {isEn
-              ? "Per person, twin share; excludes flights, fuel and tolls (meet and finish in Japan)"
-              : "每位・兩人一房・不含機票、油費及路費（日本當地集合及解散）"}
-          </p>
+          <p className="mt-2 text-xs leading-5 text-ink-muted">{priceFootnote(isEn)}</p>
         )}
       </div>
     </article>
@@ -236,6 +218,18 @@ export default function ToursPage({ params }: { params: { locale: string } }) {
           { name: dict.nav.home, url: localePath(locale, "/") },
           { name: dict.nav.tours, url: localePath(locale, "/tours") },
         ])}
+      />
+      <JsonLd
+        data={toursLd(
+          locale,
+          tours[locale],
+          new Set(
+            tours[locale]
+              .filter((t) => tourState(t, today) === "open" && t.priceFrom != null)
+              .map((t) => t.id),
+          ),
+          priceFootnote(isEn),
+        )}
       />
       <PageHero
         image="/images/tours/tohoku-2026-09-20.jpg"

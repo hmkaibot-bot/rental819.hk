@@ -7,9 +7,23 @@
  *
  * Chinese slugs are written percent-encoded, because Next.js matches the
  * redirect `source` against the encoded request pathname (a decoded literal
- * does not match). Trailing slashes are normalised by Next before matching.
- * Guided-tour / self-drive-package booking now lives on 26adventure.com, so the
- * old `st_activity` / `st_tour` detail pages fold into the new /tours index.
+ * does not match). Guided-tour / self-drive-package booking now lives on
+ * 26adventure.com, so the old `st_activity` / `st_tour` detail pages fold into
+ * the new /tours index. `st_rental` folds into /rental. Hotels, author
+ * archives and WordPress core paths are not redirected — middleware returns
+ * 410, because this site has no hotel directory and those URLs have no page.
+ *
+ * `skipTrailingSlashRedirect` is required for a one-hop match. Without it Next
+ * inserts an internal `/:path+/` → `/:path+` rule ahead of this list, so
+ * `/en/rent-and-fees/` 308s to `/en/rent-and-fees` and only then to
+ * `/en/guide/fees`. Non-internal redirect regexes already accept an optional
+ * trailing slash, so each rule below covers both forms once that internal
+ * rule is turned off. middleware.ts strips the slash for every other URL.
+ *
+ * www → apex is a Vercel domain redirect (308) that runs before this app, and
+ * http → https is the platform redirect in front of that. Neither can be
+ * merged with the path redirect here. https://www.rental819.hk/ is therefore
+ * two hops (apex, then /zh-hk), and http://www.rental819.hk/ is three.
  */
 const legacyRedirects = [
   // --- Chinese content pages → /zh-hk (percent-encoded sources) ---
@@ -72,8 +86,15 @@ const legacyRedirects = [
   { source: "/en/booking_procedures", destination: "/en/guide/pickup", permanent: true },
   { source: "/en/japanese-traffic-rules", destination: "/en/guide/traffic-rules", permanent: true },
   { source: "/en/privacy-policy", destination: "/en/privacy", permanent: true },
+  { source: "/en/st_activity", destination: "/en/tours", permanent: true },
   { source: "/en/st_activity/:slug*", destination: "/en/tours", permanent: true },
+  { source: "/en/st_tour", destination: "/en/tours", permanent: true },
   { source: "/en/st_tour/:slug*", destination: "/en/tours", permanent: true },
+  // Old rental CPT (no per-bike URLs in the new IA).
+  { source: "/en/st_rental", destination: "/en/rental", permanent: true },
+  { source: "/en/st_rental/:slug*", destination: "/en/rental", permanent: true },
+  // Paginated archive of the English self-drive group. The parent slug is above.
+  { source: "/en/self-driving-group/page/:page", destination: "/en/tours", permanent: true },
 
   // --- Old Yoast sitemap URLs: anything still requesting them (Google does,
   //     for years) gets pointed at the live sitemap instead of a 404. ---
@@ -84,13 +105,43 @@ const legacyRedirects = [
   { source: "/st_tour-sitemap.xml", destination: "/sitemap.xml", permanent: true },
 
   // --- Locale-neutral slugs → default locale ---
+  // Current public paths with no locale prefix. /faq, /contact and
+  // /privacy-policy were already mapped; the rest of the sitemap still 404s
+  // at the apex (/about, /packages, /guide/route, …).
   { source: "/faq", destination: "/zh-hk/faq", permanent: true },
   { source: "/contact", destination: "/zh-hk/contact", permanent: true },
   { source: "/privacy-policy", destination: "/zh-hk/privacy", permanent: true },
+  { source: "/rental", destination: "/zh-hk/rental", permanent: true },
+  { source: "/tours", destination: "/zh-hk/tours", permanent: true },
+  { source: "/packages", destination: "/zh-hk/packages", permanent: true },
+  { source: "/roads", destination: "/zh-hk/roads", permanent: true },
+  { source: "/guide", destination: "/zh-hk/guide", permanent: true },
+  { source: "/about", destination: "/zh-hk/about", permanent: true },
+  { source: "/booking", destination: "/zh-hk/booking", permanent: true },
+  { source: "/privacy", destination: "/zh-hk/privacy", permanent: true },
+  { source: "/guide/licence", destination: "/zh-hk/guide/licence", permanent: true },
+  { source: "/guide/plan-trip", destination: "/zh-hk/guide/plan-trip", permanent: true },
+  { source: "/guide/route", destination: "/zh-hk/guide/route", permanent: true },
+  { source: "/guide/how-many-days", destination: "/zh-hk/guide/how-many-days", permanent: true },
+  { source: "/guide/budget", destination: "/zh-hk/guide/budget", permanent: true },
+  { source: "/guide/fees", destination: "/zh-hk/guide/fees", permanent: true },
+  { source: "/guide/gear", destination: "/zh-hk/guide/gear", permanent: true },
+  { source: "/guide/insurance", destination: "/zh-hk/guide/insurance", permanent: true },
+  { source: "/guide/etc", destination: "/zh-hk/guide/etc", permanent: true },
+  { source: "/guide/traffic-rules", destination: "/zh-hk/guide/traffic-rules", permanent: true },
+  { source: "/guide/pickup", destination: "/zh-hk/guide/pickup", permanent: true },
 
   // --- Legacy tour / package detail pages (booking now on 26adventure) ---
+  { source: "/st_activity", destination: "/zh-hk/tours", permanent: true },
   { source: "/st_activity/:slug*", destination: "/zh-hk/tours", permanent: true },
+  { source: "/st_tour", destination: "/zh-hk/tours", permanent: true },
   { source: "/st_tour/:slug*", destination: "/zh-hk/tours", permanent: true },
+  { source: "/st_rental", destination: "/zh-hk/rental", permanent: true },
+  { source: "/st_rental/:slug*", destination: "/zh-hk/rental", permanent: true },
+  { source: "/self-driving-group/page/:page", destination: "/en/tours", permanent: true },
+  // 自駕團 (short slug — distinct from 自駕團報名頁 and 自駕套票 above).
+  { source: "/%E8%87%AA%E9%A7%95%E5%9C%98", destination: "/zh-hk/tours", permanent: true },
+  { source: "/%E8%87%AA%E9%A7%95%E5%9C%98/page/:page", destination: "/zh-hk/tours", permanent: true },
 
   // --- Apex → default locale ---
   // app/page.tsx also redirects, but doing it here means the edge answers with a
@@ -100,6 +151,7 @@ const legacyRedirects = [
 
 const nextConfig = {
   reactStrictMode: true,
+  skipTrailingSlashRedirect: true,
   images: {
     // Existing brand assets still live on the WordPress origin during migration.
     remotePatterns: [

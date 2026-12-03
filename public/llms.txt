@@ -111,3 +111,8 @@ Traditional Chinese (zh-hk) URLs are listed below; every page also exists under 
   (HK Travel Agent Licence No. 354367). Guided tours are booked on 26adventure.com and self-drive
   packages by WhatsApp; RENTAL819 Hong Kong arranges the motorcycles and supports Hong Kong and
   Macau riders.
+
+## Full text
+
+- https://rental819.hk/llms-full.txt — the same summary, plus the FAQ answers, ride-guide
+  articles, guided-tour listings and self-drive package listings published on this site.
