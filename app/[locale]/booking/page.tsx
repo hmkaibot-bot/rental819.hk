@@ -11,6 +11,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import BookingForm from "@/components/BookingForm";
 import { listShopGroups } from "@/lib/catalogue/shops";
 import { loadEquipmentBikes } from "@/lib/catalogue/equipment-index";
+import { loadShopWeeklyClosedByName } from "@/lib/catalogue/shop-calendar";
 import { popupActive } from "@/lib/promo/dec2026";
 import { RT819_ITEMS } from "@/lib/reservations/items";
 import { getCatalog } from "@/lib/reservations/items-store";
@@ -37,10 +38,11 @@ export default async function BookingPage({ params }: { params: { locale: string
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh-hk";
   const dict = getDictionary(locale);
   const isEn = locale === "en";
-  const [equipmentBikes, shops, priceRows] = await Promise.all([
+  const [equipmentBikes, shops, priceRows, shopClosedWeekdays] = await Promise.all([
     loadEquipmentBikes(),
     listShopGroups(),
     bookingPrices(),
+    loadShopWeeklyClosedByName(),
   ]);
   const shopGroups = shops.map((g) => ({
     area: g.areaJa,
@@ -121,6 +123,7 @@ export default async function BookingPage({ params }: { params: { locale: string
                 shopGroups={shopGroups}
                 equipmentBikes={equipmentBikes}
                 priceRows={priceRows}
+                shopClosedWeekdays={shopClosedWeekdays}
               />
             </div>
           </div>

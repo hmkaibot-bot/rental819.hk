@@ -37,6 +37,8 @@ export interface RentalContent {
     emptyFilter: string;
     dateOrder: string;
     datePast: string;
+    dateClosed: string;
+    closedDays: string;
     areaEmpty: string;
     colours: string;
     noPhoto: string;
@@ -121,6 +123,8 @@ export const rentalContent: Record<Locale, RentalContent> = {
       emptyFilter: "沒有符合篩選的車款。",
       dateOrder: "還車日期必須在取車日期之後。",
       datePast: "取車日期必須是今天或之後。",
+      dateClosed: "取車或還車日期是這間分店的休息日，請改選其他日子。租期中間的休息日仍可預約。",
+      closedDays: "這間分店逢{days}休息，不能在休息日取車或還車。",
       areaEmpty: "這個地區暫時未有分店列入目錄。",
       colours: "顏色",
       noPhoto: "暫無相片",
@@ -192,6 +196,8 @@ export const rentalContent: Record<Locale, RentalContent> = {
       emptyFilter: "No bikes match these filters.",
       dateOrder: "The return date must be after the pick-up date.",
       datePast: "The pick-up date must be today or later.",
+      dateClosed: "Pick-up or return falls on this branch's closed day. Choose another date. A closed day in the middle of the rental is fine.",
+      closedDays: "This branch is closed on {days}. Pick-up and return cannot fall on a closed day.",
       areaEmpty: "No branches are listed in this region yet.",
       colours: "Colours",
       noPhoto: "No photo",

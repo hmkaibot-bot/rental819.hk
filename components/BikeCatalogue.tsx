@@ -7,6 +7,7 @@ import { makerLabel, typeLabel } from "@/lib/catalogue/labels";
 import { shopAreaLabel, shopLabel } from "@/lib/reservations/shop-labels";
 import type { RentalContent } from "@/lib/content/rental";
 import { DEC2026_PROMO, pickupEligible } from "@/lib/promo/dec2026";
+import { hkToday } from "@/lib/catalogue/query";
 
 const field =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20";
@@ -23,6 +24,10 @@ export default function BikeCatalogue({
   const isEn = locale === "en";
   const action = localePath(locale, "/rental");
   const days = data.pickup && data.returnDate ? copy.days.replace("{n}", String(dayCount(data.pickup, data.returnDate))) : "";
+  const today = hkToday();
+  const closedHint = data.closedWeekdays.length
+    ? copy.closedDays.replace("{days}", data.closedWeekdays.map((d) => weekdayName(d, locale)).join(isEn ? ", " : "、"))
+    : "";
 
   return (
     <div id="catalogue" className="scroll-mt-24">
@@ -51,11 +56,11 @@ export default function BikeCatalogue({
               </label>
               <label className="block text-sm font-medium text-ink-soft">
                 {copy.pickup}
-                <input type="date" name="pickup" defaultValue={data.pickup} className={field} />
+                <input type="date" name="pickup" min={today} defaultValue={data.pickup} className={field} />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
                 {copy.return}
-                <input type="date" name="return" defaultValue={data.returnDate} className={field} />
+                <input type="date" name="return" min={data.pickup || today} defaultValue={data.returnDate} className={field} />
               </label>
               <label className="block text-sm font-medium text-ink-soft">
                 {copy.type}
@@ -95,6 +100,8 @@ export default function BikeCatalogue({
             </div>
             {data.dateError === "order" && <p className="mt-3 text-sm text-accent-700">{copy.dateOrder}</p>}
             {data.dateError === "past" && <p className="mt-3 text-sm text-accent-700">{copy.datePast}</p>}
+            {data.dateError === "closed" && <p className="mt-3 text-sm text-accent-700">{copy.dateClosed}</p>}
+            {closedHint && <p className="mt-3 text-sm text-ink-muted">{closedHint}</p>}
             {data.areaEmpty && <p className="mt-3 text-sm text-ink-muted">{copy.areaEmpty}</p>}
           </form>
 
@@ -235,6 +242,12 @@ function groupOptions(data: CatalogueData, locale: Locale) {
       ))}
     </optgroup>
   ));
+}
+
+function weekdayName(dow: number, locale: Locale): string {
+  const zh = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  const en = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return (locale === "en" ? en : zh)[dow] ?? "";
 }
 
 function dayCount(start: string, end: string): number {
