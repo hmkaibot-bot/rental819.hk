@@ -7,6 +7,8 @@ import { isGmailConfigured, sendGmailMessage } from "@/lib/gmail";
 import type { ReservationAddons } from "@/lib/reservations/types";
 import { loadEquipmentBikes } from "@/lib/catalogue/equipment-index";
 import { matchEquipmentBike } from "@/lib/catalogue/equipment";
+import { weekdayUtc } from "@/lib/catalogue/availability";
+import { loadShopWeeklyClosedForName } from "@/lib/catalogue/shop-calendar";
 
 export const runtime = "nodejs";
 
@@ -124,6 +126,20 @@ export async function POST(request: Request) {
       { ok: false, error: "eligibility_or_consent_missing" },
       { status: 422 },
     );
+  }
+
+  const pickupDate = clean(body.pickup_date);
+  const returnDate = clean(body.return_date);
+  const shopName = clean(body.shop);
+  if (pickupDate && returnDate && shopName && /^\d{4}-\d{2}-\d{2}$/.test(pickupDate) && /^\d{4}-\d{2}-\d{2}$/.test(returnDate)) {
+    try {
+      const closed = await loadShopWeeklyClosedForName(shopName);
+      if (closed.includes(weekdayUtc(pickupDate)) || closed.includes(weekdayUtc(returnDate))) {
+        return NextResponse.json({ ok: false, error: "shop_closed" }, { status: 422 });
+      }
+    } catch (err) {
+      console.error("shop closed check", err);
+    }
   }
 
   const addons: ReservationAddons = {

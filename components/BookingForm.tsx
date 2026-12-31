@@ -21,6 +21,7 @@ import { shopAreaLabel, shopLabel } from "@/lib/reservations/shop-labels";
 import { matchEquipmentBike, type EquipmentBikeRef } from "@/lib/catalogue/equipment";
 import { DEC2026_PROMO, gradeFromBikePref, quoteRental, type PromoPrice } from "@/lib/promo/dec2026";
 import { rentalDays } from "@/lib/reservations/duration";
+import { weekdayUtc } from "@/lib/catalogue/availability";
 import { WhatsAppIcon, CheckIcon } from "./icons";
 import BookingQuote from "./BookingQuote";
 
@@ -122,6 +123,7 @@ const t = {
     errEmail: "兩個電郵欄位不相符，請檢查。",
     errAge: "租車人須年滿 18 歲。",
     errDates: "還車日期／時間必須在取車之後。",
+    errClosed: "取車或還車日期是這間分店的休息日，請改選其他日子。",
     errIdp: "必須持有有效國際駕駛執照（IDP）方可租車。",
     errConsent: "請剔選所有同意項目後方可提交。",
     errSubmit: "提交失敗，請稍後再試或直接 WhatsApp 我們。",
@@ -214,6 +216,7 @@ const t = {
     errEmail: "The two email fields don't match — please check.",
     errAge: "The renter must be 18 or older.",
     errDates: "Return date/time must be after pick-up.",
+    errClosed: "Pick-up or return falls on this branch's closed day. Please choose another date.",
     errIdp: "A valid International Driving Permit (IDP) is required to rent.",
     errConsent: "Please tick all consent items before submitting.",
     errSubmit: "Submission failed — please try again or WhatsApp us.",
@@ -373,6 +376,7 @@ export default function BookingForm({
   shopGroups,
   equipmentBikes = [],
   priceRows = [],
+  shopClosedWeekdays = {},
 }: {
   locale: Locale;
   shopGroups?: BookingShopGroup[];
@@ -380,6 +384,8 @@ export default function BookingForm({
   equipmentBikes?: EquipmentBikeRef[];
   /** List prices (code → HK$). The December quote is 12% off bike rent + insurance. */
   priceRows?: PromoPrice[];
+  /** Usual weekday(s) off, keyed by Japanese shop name. 0 = Sunday. */
+  shopClosedWeekdays?: Record<string, number[]>;
 }) {
   const c = t[locale];
   const isEn = locale === "en";
@@ -581,6 +587,9 @@ export default function BookingForm({
     const ret = `${form.return_date}T${form.return_time}`;
     if (new Date(ret) <= new Date(pickup))
       return { key: "errDates", fields: ["return_date", "return_time"] };
+    const closed = shopClosedWeekdays[form.shop] ?? [];
+    if (closed.includes(weekdayUtc(form.pickup_date)) || closed.includes(weekdayUtc(form.return_date)))
+      return { key: "errClosed", fields: ["pickup_date", "return_date"] };
     if (!form.idp) return { key: "errIdp", fields: ["idp"] };
     const unticked = CONSENTS.filter((k) => !form[k]);
     if (unticked.length) return { key: "errConsent", fields: [...unticked] };
@@ -737,6 +746,17 @@ export default function BookingForm({
             ))}
           </select>
           <p className="mt-1 text-xs text-ink-muted">{c.shopHint}</p>
+          {(shopClosedWeekdays[form.shop] ?? []).length > 0 && (
+            <p className="mt-1 text-xs text-ink-muted">
+              {isEn
+                ? `This branch is closed on ${(shopClosedWeekdays[form.shop] ?? [])
+                    .map((d) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d])
+                    .join(", ")}. Pick-up and return cannot fall on a closed day.`
+                : `這間分店逢${(shopClosedWeekdays[form.shop] ?? [])
+                    .map((d) => ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][d])
+                    .join("、")}休息，不能在休息日取車或還車。`}
+            </p>
+          )}
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>

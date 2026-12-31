@@ -3,7 +3,13 @@ import type { Locale } from "@/lib/i18n";
 import { localePath } from "@/lib/i18n";
 import { hkd } from "@/lib/content/prices";
 import { supabaseCatalogue } from "@/lib/supabase";
-import { dateDiffDays, unitAvailable, type AvailDay } from "./availability";
+import {
+  dateDiffDays,
+  shopClosedForHandover,
+  unitAvailable,
+  type AvailDay,
+} from "./availability";
+import { loadShopCalendar } from "./shop-calendar";
 import { equipmentLabel } from "./equipment";
 import { bikePrefValue, colourLabel, makerLabel, typeLabel } from "./labels";
 import { classRates, referenceTotal } from "./prices";
@@ -44,7 +50,8 @@ export interface CatalogueData {
   type: string;
   makers: string[];
   types: string[];
-  dateError: "order" | "past" | null;
+  dateError: "order" | "past" | "closed" | null;
+  closedWeekdays: number[];
   cards: CatalogueCard[];
   matched: number;
   listed: number;
@@ -98,6 +105,7 @@ export async function loadCatalogue(
     makers: [],
     types: [],
     dateError: null,
+    closedWeekdays: [],
     cards: [],
     matched: 0,
     listed: 0,
@@ -142,6 +150,7 @@ export async function loadCatalogue(
     maker: selected ? sp.maker || "" : "",
     type: selected ? sp.type || "" : "",
     dateError,
+    closedWeekdays: [],
   };
   if (!selected) return base;
 
@@ -169,7 +178,17 @@ export async function loadCatalogue(
   const type = types.includes(sp.type || "") ? sp.type! : "";
   const filtered = models.filter((m) => (!maker || m.maker === maker) && (!type || m.bike_type === type));
 
-  const datesOn = Boolean(pickup && returnDate);
+  const calendar = await loadShopCalendar(selected.storeId);
+  if (
+    pickup &&
+    returnDate &&
+    calendar &&
+    (shopClosedForHandover(pickup, calendar) || shopClosedForHandover(returnDate, calendar))
+  ) {
+    dateError = "closed";
+  }
+
+  const datesOn = Boolean(pickup && returnDate && dateError !== "closed");
   const unitIds = filtered.flatMap((m) =>
     (m.catalogue_units ?? []).filter((u) => u.active).map((u) => u.unit_id),
   );
@@ -185,7 +204,9 @@ export async function loadCatalogue(
     );
     let availability: CatalogueCard["availability"] = "unknown";
     if (datesOn) {
-      availability = units.some((u) => unitAvailable(avail.get(u.unit_id) ?? [], pickup, returnDate))
+      availability = units.some((u) =>
+        unitAvailable(avail.get(u.unit_id) ?? [], pickup, returnDate, calendar ?? undefined),
+      )
         ? "yes"
         : "no";
     }
@@ -232,10 +253,14 @@ export async function loadCatalogue(
 
   return {
     ...base,
+    pickup,
+    returnDate,
     maker,
     type,
     makers,
     types,
+    dateError,
+    closedWeekdays: calendar?.weeklyClosed ?? [],
     cards,
     matched: cards.length,
     listed: models.length,
